@@ -1,0 +1,243 @@
+% Диаграмма классов приложения. Подключается из report.tex на странице landscape.
+\begin{tikzpicture}[
+  scale=0.90, transform shape, every node/.style={transform shape},
+  x=1cm, y=1cm, font=\tiny,
+  class/.style={draw, rounded corners=1pt, fill=white, inner sep=2.5pt, align=left},
+  package/.style={draw, dashed, rounded corners=2pt, fill=blue!4},
+  plabel/.style={font=\scriptsize\bfseries, anchor=south west, inner sep=1pt},
+  impl/.style={-{Triangle[open]}, dashed},
+  assoc/.style={-{Stealth[length=1.6mm,open]}},
+  comp/.style={-{Diamond[open]}},
+  dep/.style={-{Stealth[length=1.6mm,open]}, dashed},
+  plain/.style={dashed}
+]
+
+% ---------- Пакеты ----------
+\draw[package] (0,11.8) rectangle (15.0,16.2);
+\node[plabel] at (0.15,16.15) {coursework.ui};
+
+\draw[package] (15.5,11.8) rectangle (20.5,16.2);
+\node[plabel] at (15.65,16.15) {coursework.app};
+
+\draw[package] (21.0,11.8) rectangle (25.7,16.2);
+\node[plabel] at (21.15,16.15) {coursework.output};
+
+\draw[package] (0,5.1) rectangle (6.2,10.4);
+\node[plabel] at (0.15,10.42) {coursework.task1};
+
+\draw[package] (6.7,5.1) rectangle (13.3,10.4);
+\node[plabel, anchor=south east] at (13.15,10.42) {coursework.task2};
+
+\draw[package] (13.7,5.1) rectangle (19.8,10.4);
+\node[plabel, anchor=south east] at (19.65,10.42) {coursework.task3};
+
+\draw[package] (20.2,5.1) rectangle (25.7,10.4);
+\node[plabel] at (20.35,10.42) {coursework.task4};
+
+\draw[package] (0,0.2) rectangle (5.2,4.9);
+\node[font=\scriptsize\bfseries, anchor=south west, inner sep=1pt] at (0.15,0.32) {coursework.task1.strategy};
+
+\draw[package] (13.7,0.2) rectangle (19.8,4.9);
+\node[font=\scriptsize\bfseries, anchor=north west, inner sep=1pt] at (13.85,4.83) {coursework.task3.exception};
+
+% ---------- Пакет app ----------
+\node[class] (Main) at (18.0,15.0) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Main}\\ \hline
+    + main(args: String[])
+  \end{tabular}};
+
+\node[class] (MainFrame) at (18.0,13.3) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{MainFrame}\\ \hline
+    - outputArea: JTextArea\\
+    + MainFrame()\\
+    - buildContent(panels)
+  \end{tabular}};
+
+% ---------- Пакет output ----------
+\node[class] (Output) at (23.35,15.0) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«interface» Output}\\ \hline
+    + print(text)\\
+    + println(text)\\
+    + println()
+  \end{tabular}};
+
+\node[class] (TextAreaOutput) at (23.35,13.2) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{TextAreaOutput}\\ \hline
+    - textArea: JTextArea\\
+    + TextAreaOutput(textArea)\\
+    - append(text)
+  \end{tabular}};
+
+% ---------- Пакет ui ----------
+\node[class] (TaskPanel) at (13.6,15.2) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«interface» TaskPanel}\\ \hline
+    + getTitle()\\
+    + getView()
+  \end{tabular}};
+
+\node[class] (Task1Panel) at (2.2,13.1) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Task1Panel}\\ \hline
+    + getTitle()\\
+    + getView()
+  \end{tabular}};
+
+\node[class] (Task2Panel) at (5.5,13.1) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Task2Panel}\\ \hline
+    + getTitle()\\
+    + getView()
+  \end{tabular}};
+
+\node[class] (Task3Panel) at (8.8,13.1) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Task3Panel}\\ \hline
+    + getTitle()\\
+    + getView()
+  \end{tabular}};
+
+\node[class] (Task4Panel) at (12.1,13.1) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Task4Panel}\\ \hline
+    + getTitle()\\
+    + getView()
+  \end{tabular}};
+
+% ---------- Пакет task1 ----------
+\node[class] (Hero) at (3.1,8.9) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Hero}\\ \hline
+    - name: String\\
+    - strategy: MovementStrategy\\ \hline
+    + move(from: Point, to: Point)
+  \end{tabular}};
+
+\node[class] (Point) at (3.1,6.5) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Point}\\ \hline
+    - x: int\\
+    - y: int\\
+    + toString(): String
+  \end{tabular}};
+
+% ---------- Пакет task2 ----------
+\node[class] (Repeat) at (10.0,9.35) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«annotation» Repeat}\\ \hline
+    + value(): int
+  \end{tabular}};
+
+\node[class] (AnnotatedClass) at (10.0,7.55) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{AnnotatedClass}\\ \hline
+    + 3 public methods\\
+    \# 3 protected methods\\
+    - 3 private methods\\ \hline
+    «@Repeat» у protected/private
+  \end{tabular}};
+
+\node[class] (AnnotatedMethodInvoker) at (10.0,5.75) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{AnnotatedMethodInvoker}\\ \hline
+    + invokeAnnotatedProtectedAndPrivate(\\
+    \quad type, instance, output)
+  \end{tabular}};
+
+% ---------- Пакет task3 ----------
+\node[class] (Dictionary) at (15.75,9.0) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Dictionary}\\ \hline
+    - entries: List<Entry>\\
+    + load(path): Dictionary\\
+    + matchAt(text, index): Entry
+  \end{tabular}};
+
+\node[class] (Entry) at (15.75,7.2) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Entry}\\ \hline
+    - source: String\\
+    - translation: String
+  \end{tabular}};
+
+\node[class] (Translator) at (15.75,5.8) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{Translator}\\ \hline
+    + translate(text): String
+  \end{tabular}};
+
+% ---------- Пакет task4 ----------
+\node[class] (StreamTasks) at (22.95,7.6) {%
+  \begin{tabular}{@{}l@{}}
+    \textbf{StreamTasks}\\ \hline
+    + average(numbers): double\\
+    + toUpperCaseWithPrefix(strings): List\\
+    + squaresOfUnique(numbers): List\\
+    + last(collection): T\\
+    + sumOfEven(numbers): int\\
+    + toCharMap(strings): Map
+  \end{tabular}};
+
+% ---------- Пакет task1.strategy ----------
+\node[class] (MovementStrategy) at (2.6,3.8) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«interface» MovementStrategy}\\ \hline
+    + getName(): String\\
+    + move(from, to, output)
+  \end{tabular}};
+
+\node[class] (WalkStrategy) at (2.6,2.6) {\textbf{WalkStrategy}};
+\node[class] (RideHorseStrategy) at (2.6,1.85) {\textbf{RideHorseStrategy}};
+\node[class] (FlyStrategy) at (2.6,1.1) {\textbf{FlyStrategy}};
+
+% ---------- Пакет task3.exception ----------
+\node[class] (FileReadException) at (16.75,3.6) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«exception» FileReadException}\\ \hline
+    + FileReadException(message)
+  \end{tabular}};
+
+\node[class] (InvalidFileFormatException) at (16.75,2.0) {%
+  \begin{tabular}{@{}l@{}}
+    \textit{«exception» InvalidFileFormatException}\\ \hline
+    + InvalidFileFormatException(message)
+  \end{tabular}};
+
+% ---------- Связи ----------
+\draw[dep] (Main.south) -- (MainFrame.north);
+\draw[dep] (MainFrame.west) -| (TaskPanel.south east);
+\draw[dep] (MainFrame.east) -- (TextAreaOutput.west);
+\draw[impl] (TextAreaOutput.north) -- (Output.south);
+
+% Панели реализуют интерфейс TaskPanel (общая шина).
+\draw[plain] (Task1Panel.north) -- (2.2,14.2);
+\draw[plain] (Task2Panel.north) -- (5.5,14.2);
+\draw[plain] (Task3Panel.north) -- (8.8,14.2);
+\draw[plain] (Task4Panel.north) -- (12.1,14.2);
+\draw[plain] (2.2,14.2) -- (12.1,14.2);
+\draw[impl] (12.1,14.2) -- (TaskPanel.south);
+
+% Панели зависят от классов своих заданий.
+\draw[dep] (Task1Panel.south) -- (Hero.north);
+\draw[dep] (Task2Panel.south) -- (AnnotatedClass.north);
+\draw[dep] (Task3Panel.south) -- (Dictionary.north);
+\draw[dep] (Task4Panel.south) -- (StreamTasks.north);
+
+% Задание 1: герой хранит стратегию, реализации --- три способа перемещения.
+\draw[assoc] (Hero.south) -- (MovementStrategy.north);
+\draw[impl] (WalkStrategy.west) -- (0.45,2.6) -- (0.45,3.8) -- (MovementStrategy.west);
+\draw[impl] (RideHorseStrategy.west) -- (0.45,1.85) -- (0.45,3.8) -- (MovementStrategy.west);
+\draw[impl] (FlyStrategy.west) -- (0.45,1.1) -- (0.45,3.8) -- (MovementStrategy.west);
+
+% Задание 2: вызыватель вызывает аннотированные методы класса.
+\draw[dep] (AnnotatedClass.north) -- (Repeat.south);
+\draw[dep] (AnnotatedMethodInvoker.north) -- (AnnotatedClass.south);
+
+% Задание 3: словарь содержит записи, переводчик пользуется словарём.
+\draw[comp] (Entry.north) -- (Dictionary.south);
+\draw[assoc] (Translator.east) -- (19.25,5.8) -- (19.25,9.0) -- (Dictionary.east);
+\end{tikzpicture}

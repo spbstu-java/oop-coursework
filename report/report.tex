@@ -1,0 +1,410 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{tempora}
+\usepackage{PTMono}
+\renewcommand{\ttdefault}{PTMono-TLF}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyvrb}
+\usepackage{caption}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\fvset{fontsize=\footnotesize,frame=single,tabsize=2}
+\setlength{\emergencystretch}{6em}
+\tolerance=3000
+\hbadness=10000
+\captionsetup{font=small}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{0.5cm}
+  {\normalsize Министерство науки и высшего образования Российской Федерации\par}
+  \vspace{0.6cm}
+  {\normalsize Санкт-Петербургский политехнический университет Петра Великого\par}
+  {\normalsize Институт компьютерных наук и кибербезопасности\par}
+  {\normalsize Высшая школа программной инженерии\par}
+  \vspace{2.5cm}
+  {\large Курсовая работа\par}
+  \vspace{0.4cm}
+  {\Large\bfseries Разработка приложения с графическим интерфейсом для заданий 1--4\par}
+  \vspace{1.2cm}
+  {\normalsize Направление подготовки 09.03.04 «Программная инженерия»\par}
+  {\normalsize Дисциплина «Объектно-ориентированное программирование»\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    Выполнил:      & Лузан Р. Д.   \\[0.4em]
+    Группа:        & 5130904/40321 \\[0.4em]
+    Преподаватель: & Маслаков А. П. \\
+  \end{tabular}
+  \vfill
+  {\normalsize Санкт-Петербург\\ 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section*{Введение}
+\addcontentsline{toc}{section}{Введение}
+
+Цель работы~--- собрать четыре лабораторных задания в одно приложение с графическим интерфейсом: пользователь выбирает задание из списка, вводит исходные данные и запускает его, а весь результат печатается в общей текстовой области, недоступной для редактирования.
+
+Для достижения цели решались следующие задачи:
+\begin{itemize}
+  \item спроектировать структуру пакетов так, чтобы логика заданий не зависела от способа вывода;
+  \item перенести классы заданий 1--4 и заменить прямой вывод в консоль абстракцией \texttt{Output};
+  \item реализовать главное окно с переключением заданий и общей областью вывода;
+  \item предусмотреть для задания~3 выбор файлов словаря и текста и ручной ввод, а для задания~4~--- поля ввода исходных данных;
+  \item проверить сборку и работу приложения, построить диаграмму классов и оформить отчёт.
+\end{itemize}
+
+\section{Задание}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{Verbatim}
+Разработать приложение с графическим интерфейсом для заданий 1-4.
+Для этого приложения должна быть реализована возможность выбора
+из списка любого приложения, ввод входных данных и его выполнение.
+Модифицировать задания 1-4 так, чтобы весь вывод происходил в
+текстовых областях, защищённых от редактирования.
+
+Предусмотреть для заданий:
+- 3 - выбор файлов словаря и текста для перевода, возможность
+  ручного ввода текста;
+- 4 - ввод входных данных для методов.
+
+Отчёт по курсовой должен содержать титульный лист, диаграмму
+классов и перечень выполненных работ.
+\end{Verbatim}
+\end{minipage}
+
+\section{Архитектура приложения}
+
+\subsection{Структура пакетов}
+
+Приложение~--- обычный Java-проект без сборщика: исходники лежат в \texttt{src}, компиляция выполняется \texttt{javac}, запуск~--- через класс \texttt{coursework.app.Main}. Пакеты сгруппированы по предметной области; все они вложены в корневой пакет \texttt{coursework} (таблица~\ref{tab:packages}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Пакеты приложения}
+\label{tab:packages}
+\begin{tabular}{@{}p{3.9cm}p{5.6cm}p{6.2cm}@{}}
+\toprule
+Пакет & Назначение & Основные типы \\
+\midrule
+\texttt{app} & точка входа, главное окно & \texttt{Main}, \texttt{MainFrame} \\
+\texttt{ui} & панели ввода заданий & \texttt{TaskPanel}, \texttt{Task1Panel}--\texttt{Task4Panel} \\
+\texttt{output} & абстракция вывода и её реализация & \texttt{Output}, \texttt{TextAreaOutput} \\
+\texttt{task1} & задание~1: герой и точка & \texttt{Hero}, \texttt{Point} \\
+\texttt{task1.strategy} & стратегии перемещения & \texttt{MovementStrategy}, \texttt{WalkStrategy}, \texttt{RideHorseStrategy}, \texttt{FlyStrategy} \\
+\texttt{task2} & аннотация и рефлексия & \texttt{Repeat}, \texttt{AnnotatedClass}, \texttt{AnnotatedMethodInvoker} \\
+\texttt{task3} & перевод по словарю & \texttt{Dictionary}, \texttt{Dictionary.Entry}, \texttt{Translator} \\
+\texttt{task3.exception} & исключения словаря & \texttt{FileReadException}, \texttt{InvalidFileFormatException} \\
+\texttt{task4} & методы Stream API & \texttt{StreamTasks} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Каждая панель задания получает один и тот же экземпляр \texttt{Output}. Поэтому переключение задания не меняет приёмник вывода: весь текст по-прежнему попадает в общую область.
+
+\subsection{Абстракция вывода}
+
+В лабораторных работах результат печатался через \texttt{System.out}. В приложении с графическим интерфейсом такой вывод уходит в консоль и не виден пользователю, поэтому классы заданий стали зависеть от интерфейса \texttt{Output}:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+public interface Output {
+    void print(String text);
+    void println(String text);
+    void println();
+}
+\end{Verbatim}
+
+Единственная реализация~--- \texttt{TextAreaOutput}~--- добавляет текст в \texttt{JTextArea}. Если вызов происходит не в потоке обработки событий, обновление откладывается через \texttt{SwingUtilities.invokeLater}, а курсор переводится в конец области. Сама область создаётся в \texttt{MainFrame} с \texttt{setEditable(false)}, поэтому пользователь не может изменить результат.
+
+\subsection{Главное окно}
+
+\texttt{MainFrame} строит интерфейс из трёх частей: список заданий сверху, панель выбранного задания в центре и область вывода внизу. Панели заданий складываются в \texttt{CardLayout}, а \texttt{JComboBox} переключает карточку по названию задания. Область вывода и панель задания разделены \texttt{JSplitPane}, поэтому пропорции можно менять мышью. Кнопка «Очистить вывод» очищает текстовую область, не затрагивая данные заданий.
+
+\begin{Verbatim}[fontsize=\footnotesize]
+outputArea.setEditable(false);
+JComboBox<String> selector = new JComboBox<>(titles.toArray(new String[0]));
+selector.addActionListener(e -> {
+    String title = (String) selector.getSelectedItem();
+    ((CardLayout) cards.getLayout()).show(cards, title);
+});
+splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, taskPanel, outputPanel);
+\end{Verbatim}
+
+\subsection{Диаграмма классов}
+
+Диаграмма построена средствами TikZ прямо в документе: внешние генераторы не нужны, а исходник диаграммы лежит рядом с отчётом в файле \texttt{diagram.tex}. На диаграмме показаны пакеты, классы, интерфейсы, аннотация и основные связи.
+
+\begin{landscape}
+\centering
+\input{diagram.tex}
+
+\vspace{0.3cm}
+{\small Рисунок~1 --- Диаграмма классов приложения. Сплошная стрелка обозначает ассоциацию, пунктир со стрелкой~--- зависимость, пунктир с треугольником~--- реализацию интерфейса, ромб~--- композицию.}
+\end{landscape}
+
+\section{Реализация заданий}
+
+\subsection{Задание 1: паттерн «Стратегия»}
+
+Класс \texttt{Hero} хранит имя, приёмник вывода и текущую стратегию. Метод \texttt{move} не знает, как именно герой перемещается: он передаёт точки стратегии. Смена стратегии~--- один вызов \texttt{setStrategy}, поэтому поведение меняется во время работы программы.
+
+\begin{Verbatim}[fontsize=\footnotesize]
+public void setStrategy(MovementStrategy strategy) {
+    if (strategy == null) {
+        throw new IllegalArgumentException(
+                "Стратегия перемещения не может быть null.");
+    }
+    this.strategy = strategy;
+}
+
+public void move(Point from, Point to) {
+    output.print(name + " ");
+    strategy.move(from, to, output);
+}
+\end{Verbatim}
+
+Интерфейс \texttt{MovementStrategy} объявляет \texttt{getName} и \texttt{move}. Реализации отличаются только текстом перемещения (таблица~\ref{tab:strategies}).
+
+\begin{table}[h]
+\centering
+\caption{Стратегии перемещения}
+\label{tab:strategies}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Класс & \texttt{getName()} & Что печатает \texttt{move} \\
+\midrule
+\texttt{WalkStrategy} & Пешком & Идёт пешком из \dots{} в \dots. \\
+\texttt{RideHorseStrategy} & Верхом на лошади & Едет на лошади из \dots{} в \dots. \\
+\texttt{FlyStrategy} & Полёт & Летит из \dots{} в \dots. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+В окне задания имя героя и координаты вводятся в текстовые поля, способ выбирается в списке. Герой создаётся один раз и переиспользуется; при каждом нажатии панель берёт текущую стратегию из списка и вызывает \texttt{setStrategy}. Пустое имя и нечисловые координаты перехватываются до вызова доменных классов. Пример вывода:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+Текущий способ перемещения: Пешком.
+Роман Идёт пешком из (0, 0) в (5, 3).
+Текущий способ перемещения: Верхом на лошади.
+Роман Едет на лошади из (5, 3) в (12, 8).
+Текущий способ перемещения: Полёт.
+Роман Летит из (12, 8) в (20, 25).
+\end{Verbatim}
+
+\subsection{Задание 2: аннотация и рефлексия}
+
+Аннотация \texttt{Repeat} доступна во время выполнения, поэтому её параметр можно прочитать через рефлексию:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Repeat {
+    int value() default 1;
+}
+\end{Verbatim}
+
+В \texttt{AnnotatedClass} по три public, protected и private метода. Protected и private методы помечены \texttt{@Repeat} с разными значениями, public-методы не вызываются автоматически: отбор идёт по аннотации и модификаторам доступа.
+
+Вызыватель работает в пять шагов:
+\begin{enumerate}
+  \item получает \texttt{type.getDeclaredMethods()};
+  \item оставляет методы с аннотацией \texttt{@Repeat};
+  \item оставляет только protected и private;
+  \item подготавливает аргументы по типам параметров;
+  \item вызывает \texttt{setAccessible(true)} и повторяет \texttt{invoke} столько раз, сколько указано в аннотации.
+\end{enumerate}
+
+\begin{Verbatim}[fontsize=\footnotesize]
+int times = repeat.value();
+Object[] args = prepareArguments(method);
+method.setAccessible(true);
+for (int i = 0; i < times; i++) {
+    method.invoke(instance, args);
+}
+\end{Verbatim}
+
+Аргументы никогда не равны \texttt{null} (таблица~\ref{tab:defaults}). Для ссылочных типов сначала пробуется конструктор без параметров, затем~--- конструктор с параметрами (аргументы создаются тем же механизмом), и только в крайнем случае используется \texttt{Unsafe.allocateInstance}, который создаёт объект без вызова конструктора.
+
+\begin{table}[h]
+\centering
+\caption{Значения аргументов по умолчанию}
+\label{tab:defaults}
+\begin{tabular}{@{}p{4.2cm}p{9.0cm}@{}}
+\toprule
+Тип параметра & Значение \\
+\midrule
+примитив & \texttt{0}, \texttt{0L}, \texttt{0.0}, \texttt{false}, \texttt{'\textbackslash0'} \\
+\texttt{String} & пустая строка \\
+\texttt{Character} & \texttt{'\textbackslash0'} \\
+ссылочный тип & экземпляр, созданный конструктором или \texttt{Unsafe.allocateInstance} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Пример вывода (методы отсортированы по имени, чтобы результат был воспроизводим):
+
+\begin{Verbatim}[fontsize=\scriptsize]
+== Вызов protected applyWrap(Integer, double) 2 раз(а)...
+  [protected] applyWrap(factor=0, ratio=0.0)
+  [protected] applyWrap(factor=0, ratio=0.0)
+
+== Вызов private calc(int, int) 4 раз(а)...
+  [private] calc(a=0, b=0) -> 0
+  [private] calc(a=0, b=0) -> 0
+  [private] calc(a=0, b=0) -> 0
+  [private] calc(a=0, b=0) -> 0
+
+== Вызов protected log(String, long) 2 раз(а)...
+  [protected] log(message="", id=0)
+  [protected] log(message="", id=0)
+
+== Вызов private process(Object, long, char) 3 раз(а)...
+  [private] process(payload=Object, offset=0, marker='\u0000')
+  [private] process(payload=Object, offset=0, marker='\u0000')
+  [private] process(payload=Object, offset=0, marker='\u0000')
+
+== Вызов private secret(String) 2 раз(а)...
+  [private] secret(token="")
+  [private] secret(token="")
+
+== Вызов protected transform(int, String, boolean) 3 раз(а)...
+  [protected] transform(base=0, suffix="", flag=false)
+  [protected] transform(base=0, suffix="", flag=false)
+  [protected] transform(base=0, suffix="", flag=false)
+
+Вызвано аннотированных protected/private методов: 6.
+\end{Verbatim}
+
+\subsection{Задание 3: перевод по словарю}
+
+Каждая непустая строка словаря имеет вид «слово или выражение | перевод». Если строка не содержит ровно одного разделителя или одна из частей пуста, выбрасывается \texttt{InvalidFileFormatException}; если файл не удаётся прочитать~--- \texttt{FileReadException}. Оба исключения проверяемые и обрабатываются панелью задания.
+
+При загрузке записи сортируются по убыванию длины левой части. При переводе для текущей позиции выбирается первая подходящая запись, поэтому из пересекающихся фраз побеждает самая длинная. Сравнение идёт без учёта регистра, а совпадение должно быть ограничено границами слов: слово \texttt{looks} не заменяется по записи \texttt{look}. Незнакомые слова и пунктуация остаются как есть.
+
+В окне задания два поля с кнопками выбора файлов, редактируемая область текста и кнопки «Перевести» и «Очистить ввод». Файл текста загружается в область, после чего его можно править вручную.
+
+Пример для файлов \texttt{dictionary.txt} и \texttt{text.txt}:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+Исходный текст:
+dog look to the window, dog look forward
+DOG LOOK FORWARD. The dog looks to the window.
+
+Перевод:
+собака смотреть к определённый окно, собака ожидать
+собака ожидать. определённый собака looks к определённый окно.
+\end{Verbatim}
+
+Ошибки выводятся в ту же область, например:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+Ошибка: Строка 2: ожидается формат "слово или выражение | перевод"
+Ошибка: Не удалось прочитать файл словаря: missing-dictionary.txt
+\end{Verbatim}
+
+\subsection{Задание 4: методы Stream API}
+
+Все шесть методов \texttt{StreamTasks} реализованы только средствами Stream API (таблица~\ref{tab:streams}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Методы задания 4}
+\label{tab:streams}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+Метод & Реализация & Результат для примера \\
+\midrule
+\texttt{average} & перевод в \texttt{IntStream}, \texttt{average}, \texttt{orElse(0.0)} & 3.0 для 1, 2, 3, 4, 5 \\
+\texttt{toUpperCaseWithPrefix} & \texttt{map} с приведением к верхнему регистру и префиксом, \texttt{toList} & \texttt{[\_new\_HELLO, \_new\_STREAM, \_new\_API]} \\
+\texttt{squaresOfUnique} & \texttt{groupingBy} + \texttt{counting}, фильтр по частоте 1, \texttt{map(n * n)}, \texttt{toList} & \texttt{[1, 9, 25]} для 1, 2, 2, 3, 4, 4, 5 \\
+\texttt{last} & \texttt{reduce} с выбором второго элемента, \texttt{orElseThrow} & 3 для 1, 2, 3; пустая коллекция~--- исключение \\
+\texttt{sumOfEven} & \texttt{IntStream.of}, фильтр чётных, \texttt{sum} & 12 для 1--6; без чётных~--- 0 \\
+\texttt{toCharMap} & \texttt{toMap}: ключ~--- первый символ, значение~--- остаток; при повторе побеждает поздняя строка & \texttt{\{a=vocado, b=erry\}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Для \texttt{last} пустая коллекция~--- не особая ветка алгоритма, а штатный результат: \texttt{reduce} возвращает пустой \texttt{Optional}, а \texttt{orElseThrow} превращает его в \texttt{NoSuchElementException}. В окне задания пустое поле как раз демонстрирует это исключение; остальные ошибки ввода (нечисловые элементы, пустые строки) перехватываются до вызова методов.
+
+Пример вывода для значений по умолчанию:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+Среднее значение [1, 2, 3, 4, 5] = 3.0
+Строки с префиксом: [_new_HELLO, _new_STREAM, _new_API]
+Квадраты уникальных [1, 2, 2, 3, 4, 4, 5] = [1, 9, 25]
+Последний элемент [1, 2, 3] = 3
+Ошибка: Коллекция пуста
+Сумма чётных [1, 2, 3, 4, 5, 6] = 12
+Map строк [apple, banana, avocado, berry] = {a=vocado, b=erry}
+\end{Verbatim}
+
+\section{Проверка работы}
+
+Приложение компилировалось и проверялось на Windows с JDK 21. Логика заданий прогонялась отдельным классом без графического интерфейса, но через тот же интерфейс \texttt{Output} с записью в буфер: так проверялись сами задания, а не их копия в окне. Результаты сведены в таблицу~\ref{tab:checks}.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Проверки}
+\label{tab:checks}
+\begin{tabular}{@{}p{4.6cm}p{7.2cm}p{4.0cm}@{}}
+\toprule
+Проверка & Как выполнялась & Результат \\
+\midrule
+Компиляция & \texttt{javac -encoding UTF-8 -d bin} по всем файлам \texttt{src} & 0 ошибок \\
+Сборка окна & создание \texttt{MainFrame}, \texttt{pack()} и \texttt{dispose()} в потоке событий & окно 1053$\times$720, без исключений \\
+Защита вывода & поиск \texttt{JTextArea} по рамке «Вывод» & \texttt{isEditable() = false}, 2 строки приветствия \\
+Кириллица & вывод русского текста в область и в консольный прогон & без искажений \\
+Логика заданий 1--4 & консольный прогон с интерфейсом \texttt{Output} & совпадает с примерами раздела~3 \\
+Ошибки словаря & файл с нарушенным форматом и отсутствующий файл & оба проверяемых исключения \\
+Пустая коллекция & \texttt{last(List.of())} & исключение: коллекция пуста \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Перечень выполненных работ}
+
+\begin{itemize}
+  \item изучены задания 1--4 и требования к курсовой работе;
+  \item спроектирована структура пакетов \texttt{coursework.*};
+  \item введена абстракция \texttt{Output} и реализация \texttt{TextAreaOutput}, задания избавлены от \texttt{System.out};
+  \item перенесены и адаптированы классы заданий 1--4;
+  \item реализованы главное окно, список заданий, переключение карточек и общая область вывода только для чтения;
+  \item для задания~3 добавлены выбор файлов словаря и текста и ручной ввод;
+  \item для задания~4 добавлены поля ввода исходных данных для каждого метода;
+  \item подготовлены примеры \texttt{dictionary.txt} и \texttt{text.txt};
+  \item выполнены компиляция, проверка логики и проверка сборки окна;
+  \item построена диаграмма классов на TikZ и оформлен отчёт.
+\end{itemize}
+
+\section{Заключение}
+
+В результате четыре лабораторных задания объединены в одно Swing-приложение. Общая абстракция вывода позволила сохранить доменную логику почти без изменений: задания печатают результат через \texttt{Output}, а приложение подставляет реализацию, которая пишет в защищённую текстовую область. Переключение заданий не создаёт несколько копий интерфейса: панели складываются в \texttt{CardLayout}, а общая область вывода остаётся одной.
+
+Задания показали разные механизмы объектно-ориентированного программирования: паттерн «Стратегия»~--- композицию поведения, аннотация и рефлексия~--- расширение класса без изменения его кода, собственные исключения~--- явную обработку ошибок словаря, Stream API~--- декларативную обработку коллекций. Диаграмма классов и структура пакетов отражают эти решения.
+
+Приложение рассчитано на JDK 21 и Swing; отчёт собирается \texttt{pdflatex} (или \texttt{xelatex}) с пакетами \texttt{polyglossia} и \texttt{pdflscape}.
+
+\section*{Источники}
+\addcontentsline{toc}{section}{Источники}
+
+\begin{enumerate}
+  \item Oracle. Java Platform, Standard Edition 21 API Specification.~--- URL: \url{https://docs.oracle.com/en/java/javase/21/docs/api/}.
+  \item Oracle. The Java Tutorials: Reflection API; Streams.~--- URL: \url{https://docs.oracle.com/javase/tutorial/}.
+  \item Gamma E., Helm R., Johnson R., Vlissides J. Design Patterns: Elements of Reusable Object-Oriented Software.~--- Addison-Wesley, 1994.
+\end{enumerate}
+
+\end{document}

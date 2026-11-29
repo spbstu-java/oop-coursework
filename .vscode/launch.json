@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Launch Main (coursework)",
+            "request": "launch",
+            "mainClass": "coursework.app.Main",
+            "console": "integratedTerminal"
+        }
+    ]
+}
