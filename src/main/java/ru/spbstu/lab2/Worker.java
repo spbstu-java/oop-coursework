@@ -1,39 +1,53 @@
 package main.java.ru.spbstu.lab2;
 
+import java.util.Arrays;
+
 public class Worker {
-    public void showMessage(String message) {
-        System.out.println("Публичный showMessage: " + message);
+
+    @Repeat(5)
+    public void publicMethod1(String text) {
+        System.out.println("publicMethod1: " + text);
     }
 
-    public int calculateSum(int first, int second) {
-        int result = first + second;
-        System.out.println("Публичный calculateSum: " + result);
-        return result;
-    }
-
-    @Repeat(2)
-    private void showPerson(Person person) {
-        System.out.println("Имя пользователя: " + person.getName());
+    public void publicMethod2(int number) {
+        System.out.println("publicMethod2: " + number);
     }
 
     @Repeat(2)
-    protected void printNumber(int number) {
-        System.out.println("Защищённый printNumber: " + number);
+    protected void protectedMethod1(
+            int number, boolean flag) {
+
+        System.out.println("protectedMethod1: "
+                + number + ", " + flag);
     }
 
     @Repeat(3)
-    protected void printText(String text, int count) {
-        System.out.println("Защищённый printText: " + text + ", количество = " + count);
-    }
+    protected void protectedMethod2(
+            Person person, StringBuilder text) {
 
-    @Repeat(2)
-    private void showCoordinates(int x, int y) {
-        System.out.println("Приватный showCoordinates: x = " + x + ", y = " + y);
+        System.out.println("protectedMethod2: "
+                + person + ", '" + text + "'");
     }
 
     @Repeat(1)
-    private void showInformation(String name, boolean active, double rating) {
-        System.out.println("Приватный showInformation: " + name
-                + ", активен = " + active + ", рейтинг = " + rating);
+    private void privateMethod1(
+            double[] numbers, Long number, Status status) {
+
+        System.out.println("privateMethod1: "
+                + Arrays.toString(numbers)
+                + ", " + number + ", " + status);
+    }
+
+    @Repeat(2)
+    private void privateMethod2(
+            Person person, char symbol, Integer number) {
+
+        System.out.println("privateMethod2: "
+                + person + ", char code="
+                + (int) symbol + ", " + number);
+    }
+
+    private enum Status {
+        READY, BUSY
     }
 }

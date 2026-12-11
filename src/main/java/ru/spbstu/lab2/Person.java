@@ -1,14 +1,17 @@
 package main.java.ru.spbstu.lab2;
 
 public class Person {
+    private final String name;
+    private final int age;
 
-    private String name;
-
-    public Person(String name) {
+    public Person(String name, int age) {
         this.name = name;
+        this.age = age;
     }
 
-    public String getName() {
-        return name;
+    @Override
+    public String toString() {
+        return "Person{name='" + name
+                + "', age=" + age + "}";
     }
 }
