@@ -14,14 +14,17 @@ public class Lab1Panel extends JPanel {
         setLayout(new BorderLayout(0, 15));
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
         JPanel topPanel = new JPanel(new BorderLayout(0, 10));
         topPanel.setOpaque(false);
         JPanel inputGrid = new JPanel(new GridLayout(4, 2, 10, 5));
         inputGrid.setOpaque(false);
+
         nameField = new JTextField("Артур");
         fromField = new JTextField("Деревня");
         toField = new JTextField("Замок");
         strategyBox = new JComboBox<>(new String[]{"Пешком", "На лошади", "Лететь"});
+
         inputGrid.add(new JLabel("Имя героя:"));
         inputGrid.add(nameField);
         inputGrid.add(new JLabel("Откуда:"));
@@ -31,10 +34,14 @@ public class Lab1Panel extends JPanel {
         inputGrid.add(new JLabel("Способ перемещения:"));
         inputGrid.add(strategyBox);
         topPanel.add(inputGrid, BorderLayout.CENTER);
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         buttonPanel.setOpaque(false);
         JButton runBtn = new JButton("Переместить");
+        JButton clearBtn = new JButton("Очистить лог");
+        clearBtn.addActionListener(e -> outputArea.setText(""));
         buttonPanel.add(runBtn);
+        buttonPanel.add(clearBtn);
         topPanel.add(buttonPanel, BorderLayout.SOUTH);
         add(topPanel, BorderLayout.NORTH);
         outputArea = new JTextArea();
@@ -54,7 +61,6 @@ public class Lab1Panel extends JPanel {
     }
 
     private void run() {
-        outputArea.setText("");
         String name = nameField.getText();
         String from = fromField.getText();
         String to = toField.getText();
@@ -68,6 +74,7 @@ public class Lab1Panel extends JPanel {
         System.out.flush();
         System.setOut(oldOut);
         outputArea.append(baos.toString());
+        fromField.setText(to);
     }
 
     private MoveStrategy getStrategy(String s) {
